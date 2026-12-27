@@ -1,2 +1,4 @@
 *.bak*
 .DS_Store
+# Private overlay files - never commit here
+.config/systemd/user/movetopc-tunnel.service

@@ -15,7 +15,7 @@ Omarchy recreates it on install/refresh.
 - `.config/omarchy/hooks/` - post-update and theme-set hooks
 - `.config/kanata/kanata.kbd` - keyboard layers
 - `.config/git/config`, `.config/fcitx5/config`
-- `.config/systemd/user/` - movetopc-tunnel, tmux units
+- `.config/systemd/user/` - tmux unit
 
 ## Restore
 
