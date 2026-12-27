@@ -1,0 +1,47 @@
+#!/bin/bash
+
+# omarchy-webapp-reset-profile: View, clear, or reset saved web app profile assignments
+
+set -e
+
+CONFIG="$HOME/.config/omarchy/webapp-profiles.conf"
+
+if [[ ! -f "$CONFIG" || ! -s "$CONFIG" ]]; then
+  echo "No web app profiles are currently saved in $CONFIG"
+  exit 0
+fi
+
+if [[ "$1" == "--all" || "$1" == "-a" ]]; then
+  > "$CONFIG"
+  echo "Cleared all saved web app profile mappings."
+  exit 0
+fi
+
+if [[ -n "$1" ]]; then
+  URL="$1"
+  sed -i "\|^${URL}\|d" "$CONFIG"
+  echo "Reset profile assignment for $URL"
+  exit 0
+fi
+
+if command -v gum &>/dev/null; then
+  echo -e "\e[32mSelect an assignment to reset (or reset all):\e[0m"
+  choices=$(cat "$CONFIG")
+  choices="⚠ Reset ALL assignments"$'\n'"$choices"
+  
+  selected=$(printf "%s" "$choices" | gum choose --header "Saved Web App Profiles") || exit 0
+  
+  if [[ "$selected" == "⚠ Reset ALL assignments" ]]; then
+    > "$CONFIG"
+    echo "✓ All profile assignments have been cleared."
+  else
+    url=$(echo "$selected" | cut -d'|' -f1)
+    sed -i "\|^${url}\|d" "$CONFIG"
+    echo "✓ Reset profile assignment for: $url"
+  fi
+else
+  echo "Current profile assignments:"
+  cat -n "$CONFIG"
+  echo ""
+  echo "Run 'omarchy-webapp-reset-profile <url>' or 'omarchy-webapp-reset-profile --all'"
+fi

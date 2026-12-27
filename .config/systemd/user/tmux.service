@@ -1,0 +1,12 @@
+[Unit]
+Description=tmux server with resurrect/continuum session restore
+After=network.target
+
+[Service]
+Type=forking
+ExecStart=/usr/bin/tmux new-session -d -s main
+ExecStop=-/usr/bin/tmux kill-server
+KillMode=none
+
+[Install]
+WantedBy=default.target

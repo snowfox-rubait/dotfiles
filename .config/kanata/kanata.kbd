@@ -1,0 +1,151 @@
+;; Kanata configuration converted from Backup_Keyboard keyd layout
+;; Compatible with kanata v1.12.0+
+
+(defcfg
+  process-unmapped-keys yes
+)
+
+;; Physical keys intercepted and managed by our layout
+(defsrc
+  caps [    \    ralt lmet spc  lsft rsft
+  q    w    e    r    t    y    u    i    o    p
+  a    s    d    f    g    h    j    k    l    ;    '
+  z    x    c    v    b    n    m    ,    .    /
+)
+
+(defalias
+  ;; Global overrides:
+  ;; Physical [ emits Backspace normally, and Delete when Shift is held
+  bdel    (fork bspc del (lsft rsft))
+
+  ;; Simultaneous chord handlers for global chords (including panic chord)
+  c_caps  (chord global_chords caps)
+  c_ralt  (chord global_chords ralt)
+  c_spc   (chord global_chords spc)
+
+  ;; Shift chords (Both Shifts toggle CapsLock)
+  c_lsft  (chord shift_chords lsft)
+  c_rsft  (chord shift_chords rsft)
+
+  ;; Tap-hold behaviors
+  ;; Tap RAlt: toggle R1 on; Hold RAlt: activate R1 while held
+  ralt_th (tap-hold-press 200 200 (layer-switch r1) (layer-while-held r1))
+
+  ;; Tap Super: toggle R2 on; Hold Super: acts as standard Super (LMeta)
+  lmet_th (tap-hold-press 200 200 (layer-switch r2) lmet)
+
+  ;; In R2/R2s: Tap Super to return to base; Hold Super to act as normal Super
+  lmet_r2 (tap-hold-press 200 200 (layer-switch base) lmet)
+
+  ;; Quick return to base
+  to_base (layer-switch base)
+
+  ;; R2 armed modifier leader macros (persistent layer switch until keypress/panic)
+  arm_sc  (layer-switch next_sc)
+  arm_ss  (layer-switch next_ss)
+  arm_sas (layer-switch next_sas)
+
+  ;; Compose (2026-12-27): R2 c emits menu, Hyprland compose:menu turns it into Multi_key;
+  ;; return to base so the compose sequence letters type normally
+  compose_key (multi menu @to_base)
+)
+
+;; Global Chords: Universal Panic Chord (RAlt + CapsLock -> Base) and Base triggers
+(defchords global_chords 100
+  (caps)      esc
+  (ralt)      @ralt_th
+  (spc)       spc
+  (ralt spc)  (layer-switch r3)
+  (ralt caps) @to_base
+)
+
+;; Shift Chords: pressing both shifts together triggers CapsLock
+(defchords shift_chords 100
+  (lsft)      lsft
+  (rsft)      rsft
+  (lsft rsft) caps
+)
+
+;; =============================================================================
+;; 1. BASE LAYER: Standard US QWERTY + Overrides
+;; =============================================================================
+(deflayer base
+  @c_caps @bdel ret  @c_ralt @lmet_th @c_spc @c_lsft @c_rsft
+  _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _
+)
+
+;; =============================================================================
+;; 2. R1 LAYER: Numbers & Symbols (Tap or Hold RAlt)
+;; =============================================================================
+(deflayer r1
+  @c_caps @bdel ret  @to_base @lmet_th spc (layer-while-held r1s) (layer-while-held r1s)
+  S-1  S-2  S-3  S-4  S-5  S-grv grv  S-7  S-8  S-6
+  1    2    3    4    5    6    7    8    9    0    '
+  prnt XX   menu XX   XX   caps \    ,    .    /
+)
+
+;; Shifted R1: keeps numbers accessible & unlocks paired symbols
+(deflayer r1s
+  @c_caps @bdel ret  @to_base @lmet_th spc _ _
+  S-1  S-2  S-3  S-4  S-5  S-grv grv  S-7  S-8  S-6
+  1    2    3    4    5    6    7    8    9    0    S-'
+  prnt XX   menu XX   XX   nlck S-\  ,    .    S-/
+)
+
+;; =============================================================================
+;; 3. R2 LAYER: Window Manager Chooser, Function Keys & Navigation (Tap Super)
+;; =============================================================================
+(deflayer r2
+  @c_caps @bdel ret  (layer-while-held r1) @lmet_r2 spc (layer-while-held r2s) (layer-while-held r2s)
+  f1   f2   f3   f4   f5   f6   f7   f8   f9   f10
+  @arm_sas XX @arm_sc @arm_ss XX left down up rght XX del
+  XX   XX   @compose_key XX XX XX XX XX XX XX
+)
+
+;; Shifted R2: Function row extensions (Shift+Q=F11, Shift+W=F12) & Navigation extensions
+(deflayer r2s
+  @c_caps @bdel ret  (layer-while-held r1s) @lmet_r2 spc _ _
+  f11  f12  f3   f4   f5   f6   f7   f8   f9   f10
+  XX   XX   XX   XX   XX   home pgdn pgup end  XX   del
+  XX   XX   XX   XX   XX   XX   XX   XX   XX   XX
+)
+
+;; =============================================================================
+;; 4. R3 LAYER: Direct Unshifted Symbol Layer (RAlt + Space)
+;; =============================================================================
+(deflayer r3
+  @c_caps @bdel ret  @to_base @lmet_th spc _ _
+  XX   XX   XX   XX   XX   XX   XX   XX   XX   XX
+  S-=  [    S-[  S-9  S-,  S-.  S-0  S-]  ]    -    XX
+  XX   XX   XX   S--  XX   =    XX   XX   XX   XX
+)
+
+;; =============================================================================
+;; 5. Armed Leader Layers: Persistent until keypress or RAlt+CapsLock panic
+;; =============================================================================
+
+;; Armed Super+Ctrl (from 'd' in R2)
+(deflayer next_sc
+  @c_caps @bdel (multi C-M-ret @to_base) @c_ralt @lmet_th (multi C-M-spc @to_base) @c_lsft @c_rsft
+  (multi C-M-q @to_base) (multi C-M-w @to_base) (multi C-M-e @to_base) (multi C-M-r @to_base) (multi C-M-t @to_base) (multi C-M-y @to_base) (multi C-M-u @to_base) (multi C-M-i @to_base) (multi C-M-o @to_base) (multi C-M-p @to_base)
+  (multi C-M-a @to_base) (multi C-M-s @to_base) (multi C-M-d @to_base) (multi C-M-f @to_base) (multi C-M-g @to_base) (multi C-M-left @to_base) (multi C-M-down @to_base) (multi C-M-up @to_base) (multi C-M-rght @to_base) (multi C-M-; @to_base) (multi C-M-' @to_base)
+  (multi C-M-z @to_base) (multi C-M-x @to_base) (multi C-M-c @to_base) (multi C-M-v @to_base) (multi C-M-b @to_base) (multi C-M-n @to_base) (multi C-M-m @to_base) (multi C-M-, @to_base) (multi C-M-. @to_base) (multi C-M-/ @to_base)
+)
+
+;; Armed Super+Shift (from 'f' in R2): Sticky arrows (h j k l keep Super+Shift armed for tiling)
+(deflayer next_ss
+  @c_caps @bdel (multi S-M-ret @to_base) @c_ralt @lmet_th (multi S-M-spc @to_base) @c_lsft @c_rsft
+  (multi S-M-q @to_base) (multi S-M-w @to_base) (multi S-M-e @to_base) (multi S-M-r @to_base) (multi S-M-t @to_base) (multi S-M-y @to_base) (multi S-M-u @to_base) (multi S-M-i @to_base) (multi S-M-o @to_base) (multi S-M-p @to_base)
+  (multi S-M-a @to_base) (multi S-M-s @to_base) (multi S-M-d @to_base) (multi S-M-f @to_base) (multi S-M-g @to_base) S-M-left S-M-down S-M-up S-M-rght (multi S-M-; @to_base) (multi S-M-' @to_base)
+  (multi S-M-z @to_base) (multi S-M-x @to_base) (multi S-M-c @to_base) (multi S-M-v @to_base) (multi S-M-b @to_base) (multi S-M-n @to_base) (multi S-M-m @to_base) (multi S-M-, @to_base) (multi S-M-. @to_base) (multi S-M-/ @to_base)
+)
+
+;; Armed Super+Alt+Shift (from 'a' in R2)
+(deflayer next_sas
+  @c_caps @bdel (multi A-S-M-ret @to_base) @c_ralt @lmet_th (multi A-S-M-spc @to_base) @c_lsft @c_rsft
+  (multi A-S-M-q @to_base) (multi A-S-M-w @to_base) (multi A-S-M-e @to_base) (multi A-S-M-r @to_base) (multi A-S-M-t @to_base) (multi A-S-M-y @to_base) (multi A-S-M-u @to_base) (multi A-S-M-i @to_base) (multi A-S-M-o @to_base) (multi A-S-M-p @to_base)
+  (multi A-S-M-a @to_base) (multi A-S-M-s @to_base) (multi A-S-M-d @to_base) (multi A-S-M-f @to_base) (multi A-S-M-g @to_base) (multi A-S-M-left @to_base) (multi A-S-M-down @to_base) (multi A-S-M-up @to_base) (multi A-S-M-rght @to_base) (multi A-S-M-; @to_base) (multi A-S-M-' @to_base)
+  (multi A-S-M-z @to_base) (multi A-S-M-x @to_base) (multi A-S-M-c @to_base) (multi A-S-M-v @to_base) (multi A-S-M-b @to_base) (multi A-S-M-n @to_base) (multi A-S-M-m @to_base) (multi A-S-M-, @to_base) (multi A-S-M-. @to_base) (multi A-S-M-/ @to_base)
+)

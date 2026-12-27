@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "kanata.layer-indicator",
+  "name": "Kanata Layer Indicator",
+  "version": "1.0.0",
+  "author": "User",
+  "description": "Active Kanata keyboard layer indicator (Base, R1, R2, R3, etc.)",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "KanataWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Kanata Layer Indicator",
+    "description": "Displays active Kanata keyboard layer",
+    "category": "Input",
+    "allowMultiple": false,
+    "defaultSection": "center"
+  }
+}
