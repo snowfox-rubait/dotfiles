@@ -16,11 +16,7 @@ FILES=(
   .config/omarchy/hooks/theme-set.d/10-owe-sync
   .config/systemd/user/tmux.service
 )
-DIRS=(
-  .config/omarchy/plugins/rubait.kanata-restart
-  .config/omarchy/plugins/rubait.task
-  .config/omarchy/plugins/kanata.layer-indicator
-)
+DIRS=()
 for f in "${FILES[@]}" "${DIRS[@]}"; do
   mkdir -p "$HOME/$(dirname "$f")"
   if [[ -e "$HOME/$f" && ! -L "$HOME/$f" ]]; then
@@ -37,3 +33,8 @@ clone_plugin() {
 }
 clone_plugin fcitx5-quickshell-bar-widget fcitx5.input-method
 clone_plugin webapp-profile webapp.profiles
+
+clone_plugin omarchy-kanata-layer-indicator kanata.layer-indicator
+clone_plugin omarchy-kanata-restart rubait.kanata-restart
+# rubait.task lives in the task-idea repo
+if [[ -d $HOME/Projects/task-idea ]]; then ln -sfn $HOME/Projects/task-idea/plugin/rubait.task $HOME/.config/omarchy/plugins/rubait.task; fi
