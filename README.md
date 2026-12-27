@@ -19,7 +19,11 @@ Omarchy recreates it on install/refresh.
 
 ## Restore
 
-Copy the tree over `$HOME` (back up first), then reload:
+Clone to `~/Work/dotfiles` and run `./link.sh`: hand-edited files are
+symlinked into `$HOME` (stow-style), so live edits are repo edits.
+App-written files (`shell.json`, `fcitx5/config`, `git/config`) stay
+copies because those apps rewrite via atomic rename, which would
+replace a symlink; copy them over manually. Then reload:
 `hyprctl reload`, `omarchy-shell -q shell reloadPlugins`,
 `systemctl --user daemon-reload`.
 
