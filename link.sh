@@ -2,7 +2,6 @@
 # Symlink hand-edited configs from this repo into $HOME (stow-style, no stow).
 # App-written files (shell.json, fcitx5/config, git/config) stay copies:
 # those apps rewrite via atomic rename, which would replace a symlink.
-# fcitx5.input-method and webapp.profiles are clones with their own .git.
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")" && pwd)"
 FILES=(
@@ -30,3 +29,11 @@ for f in "${FILES[@]}" "${DIRS[@]}"; do
   ln -sfn "$REPO/$f" "$HOME/$f"
   echo "linked $f"
 done
+
+# Plugins with their own repos: clone, do not copy into dotfiles.
+clone_plugin() {
+  local repo="$1" dir="$HOME/.config/omarchy/plugins/$2"
+  if [[ -d "$dir" ]]; then echo "exists $2"; else git clone "https://github.com/snowfox-rubait/$repo.git" "$dir"; fi
+}
+clone_plugin fcitx5-quickshell-bar-widget fcitx5.input-method
+clone_plugin webapp-profile webapp.profiles

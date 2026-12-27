@@ -10,8 +10,10 @@ Omarchy recreates it on install/refresh.
 - `.bashrc` - ble.sh highlighting/autosuggest, chafa presets, bandit()
 - `.config/hypr/` - bindings, input, looknfeel, monitors (Lua overrides)
 - `.config/omarchy/shell.json`, `extensions/omarchy-menu.jsonc` - bar + menu
-- `.config/omarchy/plugins/` - fcitx5.input-method, kanata.layer-indicator,
-  rubait.kanata-restart, rubait.task, webapp.profiles
+- `.config/omarchy/plugins/` - kanata.layer-indicator,
+  rubait.kanata-restart, rubait.task
+- fcitx5.input-method and webapp.profiles have their own repos
+  (fcitx5-quickshell-bar-widget, webapp-profile); link.sh clones them
 - `.config/omarchy/hooks/` - post-update and theme-set hooks
 - `.config/kanata/kanata.kbd` - keyboard layers
 - `.config/git/config`, `.config/fcitx5/config`
