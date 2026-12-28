@@ -7,3 +7,28 @@ desc = "Go to mounted media"
 on = ["g", "p"]
 run = "cd ~/Projects"
 desc = "Go to Projects"
+
+[[mgr.prepend_keymap]]
+on = ["R"]
+run = "plugin pattern-rename"
+desc = "Batch rename by pattern (prefix/suffix/numbering/replace/case)"
+
+[[mgr.prepend_keymap]]
+on = ["M", "v"]
+run = "plugin metadata -- view"
+desc = "View metadata (exiftool pager)"
+
+[[mgr.prepend_keymap]]
+on = ["M", "e"]
+run = "plugin metadata -- edit"
+desc = "Edit metadata field (exiftool)"
+
+[[mgr.prepend_keymap]]
+on = ["M", "g"]
+run = "plugin metadata -- strip-gps"
+desc = "Strip GPS metadata"
+
+[[mgr.prepend_keymap]]
+on = ["M", "x"]
+run = "plugin metadata -- strip-all"
+desc = "Strip ALL metadata"

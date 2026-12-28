@@ -17,7 +17,10 @@ FILES=(
   .config/systemd/user/tmux.service
   .config/yazi/keymap.toml
 )
-DIRS=()
+DIRS=(
+  .config/yazi/plugins/pattern-rename.yazi
+  .config/yazi/plugins/metadata.yazi
+)
 for f in "${FILES[@]}" "${DIRS[@]}"; do
   mkdir -p "$HOME/$(dirname "$f")"
   if [[ -e "$HOME/$f" && ! -L "$HOME/$f" ]]; then

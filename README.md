@@ -16,7 +16,8 @@ Omarchy recreates it on install/refresh.
   omarchy-kanata-restart, and rubait.task from task-idea
 - `.config/omarchy/hooks/` - post-update and theme-set hooks
 - `.config/kanata/kanata.kbd` - keyboard layers
-- `.config/yazi/keymap.toml` - `g m` mounted media, `g p` Projects
+- `.config/yazi/keymap.toml` - `g m` mounted media, `g p` Projects, `R` pattern batch rename, `M` metadata menu (view/edit/strip)
+- `.config/yazi/plugins/` - custom `pattern-rename.yazi` + `metadata.yazi` (metadata needs `exiftool`, Arch pkg `perl-image-exiftool`)
 - `.config/git/config`, `.config/fcitx5/config`
 - `.config/systemd/user/` - tmux unit
 
