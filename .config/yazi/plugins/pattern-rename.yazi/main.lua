@@ -145,10 +145,10 @@ end
 local function ask_operation()
 	local cand = ya.which({
 		cands = {
-			{ on = "n", desc = "Numbering pattern {name} {n} {n:03} {ext}" },
+			{ on = "n", desc = "Numbering" },
 			{ on = "p", desc = "Add prefix" },
-			{ on = "s", desc = "Add suffix (before extension)" },
-			{ on = "f", desc = "Find / replace in name (plain text)" },
+			{ on = "s", desc = "Add suffix" },
+			{ on = "f", desc = "Find / replace" },
 			{ on = "c", desc = "Change case" },
 		},
 	})

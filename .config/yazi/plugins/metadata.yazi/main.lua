@@ -11,7 +11,7 @@ local FIELDS = {
 	{ on = "d", tag = "Description", desc = "Description" },
 	{ on = "a", tag = "Artist", desc = "Artist / Author" },
 	{ on = "c", tag = "Copyright", desc = "Copyright" },
-	{ on = "D", tag = "DateTimeOriginal", desc = "DateTimeOriginal (YYYY:MM:DD HH:MM:SS)" },
+	{ on = "D", tag = "DateTimeOriginal", desc = "DateTimeOriginal" },
 	{ on = "k", tag = "Keywords", desc = "Keywords" },
 	{ on = "m", tag = "Comment", desc = "Comment" },
 	{ on = "x", tag = nil, desc = "Custom tag name..." },

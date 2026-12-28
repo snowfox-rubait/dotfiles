@@ -399,7 +399,7 @@ local function compress(state)
 			{ on = "p", desc = "Password (AES-256)" },
 		}
 		if format == "7z" then
-			cands[#cands + 1] = { on = "h", desc = "Password + header encryption (hide filenames)" }
+			cands[#cands + 1] = { on = "h", desc = "Password + header encryption" }
 		end
 		local ec = ya.which({ cands = cands })
 		if not ec then
