@@ -57,3 +57,48 @@ desc = "Convert image(s) to AVIF"
 on = ["C", "c"]
 run = "plugin image-convert -- custom"
 desc = "Convert image(s) to custom format..."
+
+[[mgr.prepend_keymap]]
+on = ["b", "m"]
+run = "plugin mounts -- mount"
+desc = "Mount device/URI and jump to it (GVFS)"
+
+[[mgr.prepend_keymap]]
+on = ["b", "u"]
+run = "plugin mounts -- unmount"
+desc = "Unmount GVFS mount"
+
+[[mgr.prepend_keymap]]
+on = ["b", "U"]
+run = "plugin mounts -- eject"
+desc = "Eject / force-unmount device"
+
+[[mgr.prepend_keymap]]
+on = ["b", "a"]
+run = "plugin mounts -- add"
+desc = "Add saved mount URI (no password)"
+
+[[mgr.prepend_keymap]]
+on = ["b", "e"]
+run = "plugin mounts -- edit"
+desc = "Edit saved mount URI"
+
+[[mgr.prepend_keymap]]
+on = ["b", "r"]
+run = "plugin mounts -- remove"
+desc = "Remove saved mount URI"
+
+[[mgr.prepend_keymap]]
+on = ["b", "j"]
+run = "plugin mounts -- jump"
+desc = "Jump to mounted location"
+
+[[mgr.prepend_keymap]]
+on = ["b", "b"]
+run = "plugin mounts -- back"
+desc = "Jump back to previous location"
+
+[[mgr.prepend_keymap]]
+on = ["b", "d"]
+run = "plugin mounts -- discover"
+desc = "Discover network shares (Avahi SMB/NFS/WebDAV)"

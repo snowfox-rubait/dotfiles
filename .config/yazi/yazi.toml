@@ -1,0 +1,24 @@
+# Slow GVFS/media mounts: no preload/preview of files under them,
+# so browsing a network share cannot freeze Yazi on thumbnailing.
+# Field is `url` (renamed from `name` pre-26.x; verified against
+# current yazi-rs.github.io docs for 26.9.1).
+
+[[plugin.prepend_preloaders]]
+url = "/run/user/1000/gvfs/**"
+run = "noop"
+
+[[plugin.prepend_preloaders]]
+url = "/run/media/test/**"
+run = "noop"
+
+[[plugin.prepend_previewers]]
+url = "*/"
+run = "folder"
+
+[[plugin.prepend_previewers]]
+url = "/run/user/1000/gvfs/**"
+run = "noop"
+
+[[plugin.prepend_previewers]]
+url = "/run/media/test/**"
+run = "noop"

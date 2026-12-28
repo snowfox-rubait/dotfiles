@@ -16,11 +16,13 @@ FILES=(
   .config/omarchy/hooks/theme-set.d/10-owe-sync
   .config/systemd/user/tmux.service
   .config/yazi/keymap.toml
+  .config/yazi/yazi.toml
 )
 DIRS=(
   .config/yazi/plugins/pattern-rename.yazi
   .config/yazi/plugins/metadata.yazi
   .config/yazi/plugins/image-convert.yazi
+  .config/yazi/plugins/mounts.yazi
 )
 for f in "${FILES[@]}" "${DIRS[@]}"; do
   mkdir -p "$HOME/$(dirname "$f")"

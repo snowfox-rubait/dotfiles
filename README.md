@@ -16,8 +16,9 @@ Omarchy recreates it on install/refresh.
   omarchy-kanata-restart, and rubait.task from task-idea
 - `.config/omarchy/hooks/` - post-update and theme-set hooks
 - `.config/kanata/kanata.kbd` - keyboard layers
-- `.config/yazi/keymap.toml` - `g m` mounted media, `g p` Projects, `R` pattern batch rename, `M` metadata menu (view/edit/strip), `C` image convert menu (png/jpg/webp/avif/custom)
-- `.config/yazi/plugins/` - custom `pattern-rename.yazi` + `metadata.yazi` + `image-convert.yazi` (metadata needs `exiftool`, Arch pkg `perl-image-exiftool`; convert needs `magick`, Arch pkg `imagemagick`)
+- `.config/yazi/keymap.toml` - `g m` mounted media, `g p` Projects, `R` pattern batch rename, `M` metadata menu (view/edit/strip), `C` image convert menu (png/jpg/webp/avif/custom), `b` mounts menu (GVFS mount/unmount/jump/discover)
+- `.config/yazi/yazi.toml` - noop preloaders/previewers under GVFS + `/run/media` paths (slow mounts cannot freeze previews)
+- `.config/yazi/plugins/` - custom `pattern-rename.yazi` + `metadata.yazi` + `image-convert.yazi` + `mounts.yazi` (metadata needs `exiftool`, Arch pkg `perl-image-exiftool`; convert needs `magick`, Arch pkg `imagemagick`; mounts needs `gio`/GVFS backends + `avahi`, saved URIs stay local in `~/.config/yazi/mounts.private`, never in this repo; permanent-share automount design pending share details)
 - `.config/git/config`, `.config/fcitx5/config`
 - `.config/systemd/user/` - tmux unit
 
