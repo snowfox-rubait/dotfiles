@@ -15,6 +15,7 @@ FILES=(
   .config/omarchy/hooks/theme-set.d/firefox-theme.sh
   .config/omarchy/hooks/theme-set.d/10-owe-sync
   .config/systemd/user/tmux.service
+  .config/yazi/keymap.toml
 )
 DIRS=()
 for f in "${FILES[@]}" "${DIRS[@]}"; do
