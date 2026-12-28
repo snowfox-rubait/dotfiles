@@ -53,3 +53,7 @@
 -- Find its class with: hyprctl clients
 -- o.transparent_window("my-app")
 -- o.transparent_window("my-app", "0.9 0.85") -- Custom active/inactive opacity.
+
+-- Yazi drag-drop popups: float, center, pin across workspaces so the
+-- drag handle stays reachable. Classes verified via sway tree.
+o.window("^(it\\.catboy\\.ripdrag|org\\.snowfox\\.yazi-drag-drop)$", { float = true, center = true, pin = true })
