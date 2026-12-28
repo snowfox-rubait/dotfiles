@@ -132,3 +132,13 @@ desc = "List archive contents (pager)"
 on = ["e", "t"]
 run = "plugin archive-tools -- test"
 desc = "Test archive integrity"
+
+[[mgr.prepend_keymap]]
+on = ["O"]
+run = "plugin open-with"
+desc = "Open with... (GTK app chooser)"
+
+[[mgr.prepend_keymap]]
+on = ["<A-O>"]
+run = "open --interactive"
+desc = "Open with... (Yazi native picker)"
