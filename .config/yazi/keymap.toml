@@ -142,3 +142,13 @@ desc = "Open with... (GTK app chooser)"
 on = ["<A-O>"]
 run = "open --interactive"
 desc = "Open with... (Yazi native picker)"
+
+[[mgr.prepend_keymap]]
+on = [",", "d"]
+run = "plugin drag-drop -- out"
+desc = "Drag out (ripdrag)"
+
+[[mgr.prepend_keymap]]
+on = [",", "D"]
+run = "plugin drag-drop -- in"
+desc = "Drag in here (ripdrag)"

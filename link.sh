@@ -48,7 +48,7 @@ else
   git clone "https://github.com/snowfox-rubait/yazi-plugins.git" "$HOME/Projects/yazi-plugins"
 fi
 mkdir -p "$HOME/.config/yazi/plugins"
-for p in pattern-rename exif-metadata image-convert gvfs-mounts archive-tools open-with; do
+for p in pattern-rename exif-metadata image-convert gvfs-mounts archive-tools open-with drag-drop; do
   ln -sfn "$HOME/Projects/yazi-plugins/$p.yazi" "$HOME/.config/yazi/plugins/$p.yazi"
   echo "linked yazi plugin $p"
 done
