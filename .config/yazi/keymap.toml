@@ -144,11 +144,11 @@ run = "open --interactive"
 desc = "Open with... (Yazi native picker)"
 
 [[mgr.prepend_keymap]]
-on = [",", "d"]
+on = ["<", "d"]
 run = "plugin drag-drop -- out"
 desc = "Drag out (ripdrag)"
 
 [[mgr.prepend_keymap]]
-on = [",", "D"]
+on = ["<", "D"]
 run = "plugin drag-drop -- in"
 desc = "Drag in here (ripdrag)"

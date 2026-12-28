@@ -16,7 +16,7 @@ Omarchy recreates it on install/refresh.
   omarchy-kanata-restart, and rubait.task from task-idea
 - `.config/omarchy/hooks/` - post-update and theme-set hooks
 - `.config/kanata/kanata.kbd` - keyboard layers
-- `.config/yazi/keymap.toml` - `g m` mounted media, `g p` Projects, `R` pattern batch rename, `M` metadata menu (view/edit/strip), `C` image convert menu (png/jpg/webp/avif/custom), `b` mounts menu (GVFS mount/unmount/jump/discover), `e` archive menu (compress/extract/list/test), `O` GTK app chooser (`<A-O>` native picker), `,d`/`,D` drag out/in (ripdrag)
+- `.config/yazi/keymap.toml` - `g m` mounted media, `g p` Projects, `R` pattern batch rename, `M` metadata menu (view/edit/strip), `C` image convert menu (png/jpg/webp/avif/custom), `b` mounts menu (GVFS mount/unmount/jump/discover), `e` archive menu (compress/extract/list/test), `O` GTK app chooser (`<A-O>` native picker), `<d`/`<D` drag out/in (ripdrag)
 - `.config/yazi/yazi.toml` - noop preloaders/previewers under GVFS + `/run/media` paths (slow mounts cannot freeze previews)
 - Yazi plugins live in [snowfox-rubait/yazi-plugins](https://github.com/snowfox-rubait/yazi-plugins) (`~/Projects/yazi-plugins`); `link.sh` clones it if missing and symlinks each plugin into `~/.config/yazi/plugins/` (edit monorepo = live). Saved mount URIs stay local in `~/.config/yazi/mounts.private`, never in either repo.
 - `.config/git/config`, `.config/fcitx5/config`
