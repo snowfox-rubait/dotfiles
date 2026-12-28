@@ -42,5 +42,17 @@ bandit() {
   ssh "bandit$1@bandit.labs.overthewire.org" -p 2220
 }
 
+# Yazi: on quit, cd the shell to Yazi's final directory (active tab).
+# Official --cwd-file mechanism; keyboard-shortcut launches unaffected.
+yazi() {
+  local tmp cwd
+  tmp="$(mktemp -t yazi-cwd.XXXXXX)" || { command yazi "$@"; return; }
+  command yazi "$@" --cwd-file="$tmp"
+  IFS= read -r -d "" cwd < "$tmp"
+  [[ -n $cwd && $cwd != "$PWD" ]] && builtin cd -- "$cwd"
+  rm -f -- "$tmp"
+}
+alias y=yazi
+
 # Attach ble.sh after prompt/aliases are set up
 [[ ${BLE_VERSION-} ]] && ble-attach
