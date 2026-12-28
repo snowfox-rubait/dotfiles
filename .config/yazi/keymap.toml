@@ -32,3 +32,28 @@ desc = "Strip GPS metadata"
 on = ["M", "x"]
 run = "plugin metadata -- strip-all"
 desc = "Strip ALL metadata"
+
+[[mgr.prepend_keymap]]
+on = ["C", "p"]
+run = "plugin image-convert -- png"
+desc = "Convert image(s) to PNG"
+
+[[mgr.prepend_keymap]]
+on = ["C", "j"]
+run = "plugin image-convert -- jpg"
+desc = "Convert image(s) to JPG"
+
+[[mgr.prepend_keymap]]
+on = ["C", "w"]
+run = "plugin image-convert -- webp"
+desc = "Convert image(s) to WebP"
+
+[[mgr.prepend_keymap]]
+on = ["C", "a"]
+run = "plugin image-convert -- avif"
+desc = "Convert image(s) to AVIF"
+
+[[mgr.prepend_keymap]]
+on = ["C", "c"]
+run = "plugin image-convert -- custom"
+desc = "Convert image(s) to custom format..."

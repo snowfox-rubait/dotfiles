@@ -20,6 +20,7 @@ FILES=(
 DIRS=(
   .config/yazi/plugins/pattern-rename.yazi
   .config/yazi/plugins/metadata.yazi
+  .config/yazi/plugins/image-convert.yazi
 )
 for f in "${FILES[@]}" "${DIRS[@]}"; do
   mkdir -p "$HOME/$(dirname "$f")"
