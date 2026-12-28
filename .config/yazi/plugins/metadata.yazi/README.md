@@ -22,3 +22,8 @@ View and edit file metadata in Yazi via `exiftool`.
 Every write uses `-overwrite_original`: exiftool does **not** leave
 `<file>_original` backups. Change the flag in `main.lua` if you want
 backups back.
+
+Edit/strip refuse files whose extension is not a known exiftool-writable
+type (jpg/png/tiff/webp/mp4/pdf/...), so metadata is never written into
+misnamed files (e.g. PNG bytes named `.haw`). View works for any file.
+Requires `perl-image-exiftool` (Arch) for all modes.

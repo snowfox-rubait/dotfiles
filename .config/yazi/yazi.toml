@@ -22,3 +22,11 @@ run = "noop"
 [[plugin.prepend_previewers]]
 url = "/run/media/test/**"
 run = "noop"
+
+# Open-with (O) fallback for files no default rule matches (unknown
+# extension/mime): offer system open, editor, and reveal instead of
+# only "Open". Enter/o still use the first opener ("open"), unchanged.
+# Append wildcard rules take precedence over the default wildcard.
+[[open.append_rules]]
+url = "*"
+use = ["open", "edit", "reveal"]

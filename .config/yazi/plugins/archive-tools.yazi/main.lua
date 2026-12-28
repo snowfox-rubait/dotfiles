@@ -1,4 +1,4 @@
--- archive.yazi -- compress / extract / list / test archives.
+-- archive-tools.yazi -- compress / extract / list / test archives.
 -- Keys (keymap.toml, e prefix): e c compress, e x extract to folder,
 -- e X extract here, e l list in pager, e t test integrity.
 --
@@ -272,7 +272,7 @@ if ya and ya.sync then
 	get_state = ya.sync(function()
 		local tab, paths = cx.active, {}
 		for _, u in pairs(tab.selected) do
-			paths[#paths + 1] = tostring(u)
+			paths[#paths + 1] = tostring(u.url)
 		end
 		if #paths == 0 and tab.current.hovered then
 			paths[1] = tostring(tab.current.hovered.url)
@@ -300,31 +300,35 @@ end
 -- Run argv with the terminal handed over (password prompts, progress).
 -- Optional cwd via a sh wrapper that execs argv untouched ("$@").
 local function run_terminal(argv, cwd)
-	local hide = (ui and ui.hide) or ya.hide
-	local permit = hide()
-	local cmd
+	-- Yazi's blocking shell action owns the TTY (password prompts, pager).
+	-- ui.hide() hangs in tmux/pty-driven Yazi on 26.9.1 (builtin fzf too),
+	-- and inherited stdio races Yazi's own stdin reader, so neither works.
+	-- Completion/exit code come back via a sentinel file we poll.
+	local sentinel = string.format("/tmp/yazi-archive-%d-%d.status", os.time(), math.random(100000, 999999))
+	local parts = {}
 	if cwd then
-		local args = { "-c", 'cd "$1" && shift && exec "$@"', "archive-plugin", cwd }
-		for _, a in ipairs(argv) do
-			args[#args + 1] = a
-		end
-		cmd = Command("sh"):arg(args)
-	else
-		cmd = Command(argv[1])
-		for i = 2, #argv do
-			cmd = cmd:arg(argv[i])
-		end
+		parts[#parts + 1] = "cd " .. ya.quote(cwd) .. " &&"
 	end
-	local status, err = cmd
-		:stdin(Command.INHERIT)
-		:stdout(Command.INHERIT)
-		:stderr(Command.INHERIT)
-		:status()
-	permit:drop()
-	if err or not status then
-		return false, tostring(err)
+	for _, a in ipairs(argv) do
+		parts[#parts + 1] = ya.quote(a)
 	end
-	return status.success, status.code
+	local command = table.concat(parts, " ")
+		.. "; echo $? > " .. ya.quote(sentinel)
+	-- Shell action splats %s/%h/... in the command; double literal %.
+	command = command:gsub("%%", "%%%%")
+	ya.emit("shell", { command, block = true })
+	while true do
+		if fs.cha(Url(sentinel)) then
+			local out = Command("cat"):arg(sentinel):output()
+			Command("rm"):arg({ "-f", sentinel }):output()
+			local code = out and tonumber((out.stdout or ""):match("%d+")) or nil
+			if code == nil then
+				return false, "no exit status"
+			end
+			return code == 0, code
+		end
+		ya.sleep(0.2)
+	end
 end
 
 local function capture(argv)
@@ -590,21 +594,13 @@ local function list(state)
 	end
 	local a = archives[1]
 	local argv = M.list_argv(a.path, a.family)
-	local hide = (ui and ui.hide) or ya.hide
-	local permit = hide()
-	local args = { "-c", '"$@" | less -R', "archive-list" }
+	local quoted = {}
 	for _, x in ipairs(argv) do
-		args[#args + 1] = x
+		quoted[#quoted + 1] = ya.quote(x)
 	end
-	local status, err = Command("sh")
-		:arg(args)
-		:stdin(Command.INHERIT)
-		:stdout(Command.INHERIT)
-		:stderr(Command.INHERIT)
-		:status()
-	permit:drop()
-	if err or not status then
-		notify("Failed to list archive: " .. tostring(err), "error")
+	local ok, code = run_terminal({ "sh", "-c", table.concat(quoted, " ") .. " | less -R" })
+	if not ok then
+		notify("Failed to list archive (exit " .. tostring(code) .. ")", "error")
 	end
 end
 
@@ -627,7 +623,7 @@ local function test(state)
 	notify(table.concat(results, "\n"), bad and "error" or "info", 10)
 end
 
-local function entry(self, job)
+local function entry_inner(self, job)
 	local mode = job and job.args and job.args[1]
 	local state = get_state()
 	if #state.paths == 0 then
@@ -646,6 +642,13 @@ local function entry(self, job)
 		test(state)
 	else
 		notify("Unknown mode: " .. tostring(mode), "error")
+	end
+end
+
+local function entry(self, job)
+	local ok, err = pcall(entry_inner, self, job)
+	if not ok then
+		notify("Archive plugin error: " .. tostring(err), "error", 15)
 	end
 end
 

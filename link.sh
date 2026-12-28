@@ -23,7 +23,7 @@ DIRS=(
   .config/yazi/plugins/metadata.yazi
   .config/yazi/plugins/image-convert.yazi
   .config/yazi/plugins/mounts.yazi
-  .config/yazi/plugins/archive.yazi
+  .config/yazi/plugins/archive-tools.yazi
 )
 for f in "${FILES[@]}" "${DIRS[@]}"; do
   mkdir -p "$HOME/$(dirname "$f")"

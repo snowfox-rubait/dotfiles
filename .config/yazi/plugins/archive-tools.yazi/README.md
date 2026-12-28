@@ -1,4 +1,4 @@
-# archive.yazi
+# archive-tools.yazi
 
 Compress, extract, list, and test archives from Yazi. Custom plugin,
 no upstream dependency. Requires `7z` (Arch `7zip`), GNU `tar`, and
@@ -66,3 +66,7 @@ you trust.
   extraction/list/test works via 7z.
 - Splitting and encryption are 7z/zip-only (see matrix).
 - Encrypted archives are not auto-verified after creation.
+
+Note: named `archive-tools` because Yazi ships a built-in `archive`
+previewer plugin; a user plugin named `archive` is shadowed by it
+(`attempt to call a nil value (function 'entry')`).

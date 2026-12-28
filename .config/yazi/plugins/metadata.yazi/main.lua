@@ -17,20 +17,55 @@ local FIELDS = {
 	{ on = "x", tag = nil, desc = "Custom tag name..." },
 }
 
-local function notify(content, level)
-	ya.notify({ title = "Metadata", content = content, timeout = 6, level = level or "info" })
+
+-- Extensions exiftool can write metadata into (conservative set).
+-- Edit/strip refuse anything else: writing into a file whose extension
+-- does not match a known writable type (e.g. PNG bytes named .haw) is
+-- how files become unrecognizable. View is allowed for any file.
+local WRITABLE_EXT = {}
+for _, e in ipairs({
+	"jpg", "jpeg", "png", "tif", "tiff", "webp", "gif", "bmp",
+	"heic", "heif", "avif", "jxl", "mp4", "mov", "m4v", "pdf",
+	"mp3", "flac", "ogg", "opus", "wav", "m4a",
+}) do
+	WRITABLE_EXT[e] = true
 end
 
-local get_targets = ya.sync(function()
-	local tab, paths = cx.active, {}
-	for _, u in pairs(tab.selected) do
-		paths[#paths + 1] = tostring(u)
+local function writable_ext(path)
+	local ext = path:match("%.([^%./]+)$")
+	return ext ~= nil and WRITABLE_EXT[ext:lower()] == true
+end
+
+-- Split paths into writable / refused (by extension).
+local function partition_writable(paths)
+	local ok, refused = {}, {}
+	for _, path in ipairs(paths) do
+		if writable_ext(path) then
+			ok[#ok + 1] = path
+		else
+			refused[#refused + 1] = path
+		end
 	end
-	if #paths == 0 and tab.current.hovered then
-		paths[1] = tostring(tab.current.hovered.url)
-	end
-	return paths
-end)
+	return ok, refused
+end
+
+local function notify(content, level, timeout)
+	ya.notify({ title = "Metadata", content = content, timeout = timeout or 6, level = level or "info" })
+end
+
+local get_targets
+if ya and ya.sync then
+	get_targets = ya.sync(function()
+		local tab, paths = cx.active, {}
+		for _, u in pairs(tab.selected) do
+			paths[#paths + 1] = tostring(u.url)
+		end
+		if #paths == 0 and tab.current.hovered then
+			paths[1] = tostring(tab.current.hovered.url)
+		end
+		return paths
+	end)
+end
 
 local function prompt(title, value)
 	local v, event = ya.input({
@@ -76,22 +111,36 @@ local function run_exiftool(args, paths, success_msg)
 	return true
 end
 
-local function view(paths)
-	local hide = (ui and ui.hide) or ya.hide
-	local permit = hide()
-	local args = { "-c", 'exiftool "$@" | less -R', "metadata-view" }
-	for _, p in ipairs(paths) do
-		args[#args + 1] = p
+
+-- Run a shell command string with Yazi's blocking shell action owning
+-- the TTY (password prompts, pager). ui.hide() hangs in tmux/pty Yazi
+-- on 26.9.1 and inherited stdio races Yazi's stdin reader. Exit code
+-- returns via a sentinel file. Note: blocking shell spawn can lag a
+-- few seconds on this build; polling handles it.
+local function run_terminal_shell(command, tag)
+	local sentinel = string.format("/tmp/yazi-%s-%d-%d.status", tag, os.time(), math.random(100000, 999999))
+	command = (command .. "; echo $? > " .. ya.quote(sentinel)):gsub("%%", "%%%%")
+	ya.emit("shell", { command, block = true })
+	while true do
+		if fs.cha(Url(sentinel)) then
+			local out = Command("cat"):arg(sentinel):output()
+			Command("rm"):arg({ "-f", sentinel }):output()
+			local code = out and tonumber((out.stdout or ""):match("%d+")) or nil
+			return code == 0, code
+		end
+		ya.sleep(0.2)
 	end
-	local status, err = Command("sh")
-		:arg(args)
-		:stdin(Command.INHERIT)
-		:stdout(Command.INHERIT)
-		:stderr(Command.INHERIT)
-		:status()
-	permit:drop()
-	if err or not status then
-		notify("Failed to open metadata pager: " .. tostring(err), "error")
+end
+
+local function view(paths)
+	local quoted = {}
+	for _, path in ipairs(paths) do
+		quoted[#quoted + 1] = ya.quote(path)
+	end
+	local ok, code = run_terminal_shell(
+		"exiftool " .. table.concat(quoted, " ") .. " | less -R", "metadata")
+	if not ok then
+		notify("Failed to open metadata pager (exit " .. tostring(code) .. ")", "error")
 	end
 end
 
@@ -143,7 +192,7 @@ local function strip(paths, gps_only)
 	run_exiftool({ "-overwrite_original", tag_arg }, paths, gps_only and "GPS stripped" or "All metadata stripped")
 end
 
-local function entry(self, job)
+local function entry_inner(self, job)
 	local mode = job and job.args and job.args[1]
 	ya.emit("escape", { visual = true })
 	ya.sleep(0.1)
@@ -151,6 +200,23 @@ local function entry(self, job)
 	if #paths == 0 then
 		notify("No file selected or hovered", "warn")
 		return
+	end
+	if mode ~= "view" then
+		local ok_paths, refused = partition_writable(paths)
+		if #refused > 0 then
+			local names = {}
+			for _, r in ipairs(refused) do
+				names[#names + 1] = r:match("([^/]+)$") or r
+			end
+			notify("Refusing to write metadata into unknown/unwritable type(s): "
+				.. table.concat(names, ", ")
+				.. "\nRename to the correct extension first if the content is a known format.",
+				"error", 10)
+		end
+		paths = ok_paths
+		if #paths == 0 then
+			return
+		end
 	end
 	if not have_exiftool() then
 		return
@@ -168,4 +234,12 @@ local function entry(self, job)
 	end
 end
 
-return { entry = entry }
+
+local function entry(self, job)
+	local ok, err = pcall(entry_inner, self, job)
+	if not ok then
+		ya.notify({ title = "Metadata", content = "Metadata plugin error: " .. tostring(err), timeout = 15, level = "error" })
+	end
+end
+
+return { entry = entry, _logic = { writable_ext = writable_ext, partition_writable = partition_writable } }

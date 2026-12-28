@@ -423,23 +423,36 @@ local function gio_list()
 	return M.parse_gio(output.stdout)
 end
 
--- Run gio with UI hidden + inherited stdio so credential/unlock
--- prompts appear in the terminal. Returns true on exit status 0.
-local function gio_terminal(args)
-	local hide = (ui and ui.hide) or ya.hide
-	local permit = hide()
-	local status, err = Command("gio")
-		:arg(args)
-		:stdin(Command.INHERIT)
-		:stdout(Command.INHERIT)
-		:stderr(Command.INHERIT)
-		:status()
-	permit:drop()
-	if err or not status then
-		notify("Failed to run gio: " .. tostring(err), "error")
-		return false
+
+-- Run a shell command string with Yazi's blocking shell action owning
+-- the TTY (password prompts, pager). ui.hide() hangs in tmux/pty Yazi
+-- on 26.9.1 and inherited stdio races Yazi's stdin reader. Exit code
+-- returns via a sentinel file. Note: blocking shell spawn can lag a
+-- few seconds on this build; polling handles it.
+local function run_terminal_shell(command, tag)
+	local sentinel = string.format("/tmp/yazi-%s-%d-%d.status", tag, os.time(), math.random(100000, 999999))
+	command = (command .. "; echo $? > " .. ya.quote(sentinel)):gsub("%%", "%%%%")
+	ya.emit("shell", { command, block = true })
+	while true do
+		if fs.cha(Url(sentinel)) then
+			local out = Command("cat"):arg(sentinel):output()
+			Command("rm"):arg({ "-f", sentinel }):output()
+			local code = out and tonumber((out.stdout or ""):match("%d+")) or nil
+			return code == 0, code
+		end
+		ya.sleep(0.2)
 	end
-	return status.success
+end
+
+-- Run gio in the terminal so credential/unlock prompts work.
+-- Returns true on exit status 0.
+local function gio_terminal(args)
+	local quoted = { "gio" }
+	for _, a in ipairs(args) do
+		quoted[#quoted + 1] = ya.quote(a)
+	end
+	local ok = run_terminal_shell(table.concat(quoted, " "), "mounts")
+	return ok
 end
 
 local function pick(items, empty_msg)
@@ -735,7 +748,7 @@ local function do_discover()
 	end
 end
 
-local function entry(self, job)
+local function entry_inner(self, job)
 	local mode = job and job.args and job.args[1]
 	if mode == "mount" then
 		do_mount()
@@ -757,6 +770,14 @@ local function entry(self, job)
 		do_discover()
 	else
 		notify("Unknown mode: " .. tostring(mode), "error")
+	end
+end
+
+
+local function entry(self, job)
+	local ok, err = pcall(entry_inner, self, job)
+	if not ok then
+		ya.notify({ title = "Mounts", content = "Mounts plugin error: " .. tostring(err), timeout = 15, level = "error" })
 	end
 end
 

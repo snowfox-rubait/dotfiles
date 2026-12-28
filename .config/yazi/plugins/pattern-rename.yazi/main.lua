@@ -121,7 +121,7 @@ if ya and ya.sync then
 	get_targets = ya.sync(function()
 		local tab, paths = cx.active, {}
 		for _, u in pairs(tab.selected) do
-			paths[#paths + 1] = tostring(u)
+			paths[#paths + 1] = tostring(u.url)
 		end
 		if #paths == 0 and tab.current.hovered then
 			paths[1] = tostring(tab.current.hovered.url)
@@ -216,7 +216,7 @@ local function exists(path)
 	return cha ~= nil
 end
 
-local function entry()
+local function entry_inner()
 	-- Flush any visual-mode range into the selection before reading it.
 	ya.emit("escape", { visual = true })
 	ya.sleep(0.1)
@@ -360,6 +360,14 @@ local function entry()
 
 	ya.emit("escape", {})
 	notify(string.format("Renamed %d file(s)", #changed))
+end
+
+
+local function entry(self, job)
+	local ok, err = pcall(entry_inner, self, job)
+	if not ok then
+		ya.notify({ title = "Pattern rename", content = "Pattern rename plugin error: " .. tostring(err), timeout = 15, level = "error" })
+	end
 end
 
 return { entry = entry, _logic = M }

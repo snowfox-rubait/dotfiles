@@ -108,6 +108,37 @@ function M.magick_args(src, dest, ext)
 	return args
 end
 
+
+-- Parse "magick -list format" output into a set of writable format names
+-- (lowercase). Lines look like: "      PNG* PNG       rw-   description".
+-- Mode field containing "w" means magick can write it. Unknown extensions
+-- (e.g. "haw") are NOT in this set: magick would silently write the source
+-- format under the new name, which is exactly what we must refuse.
+function M.parse_writable_formats(text)
+	local set = {}
+	for line in (text or ""):gmatch("[^\n]+") do
+		local name, mode = line:match("^%s*(%S+)%s+%S+%s+([rwx%+%-]+)%s")
+		if name and mode and mode:find("w", 1, true) then
+			set[name:gsub("%*$", ""):lower()] = true
+		end
+	end
+	return set
+end
+
+-- Expected "magick identify -format %m" output for a target extension.
+local IDENTIFY_ALIAS = {
+	jpg = "JPEG", jpeg = "JPEG", tif = "TIFF", tiff = "TIFF",
+	ico = "ICO", icon = "ICO",
+}
+function M.expected_format(ext)
+	return IDENTIFY_ALIAS[ext] or ext:upper()
+end
+
+function M.format_matches(ext, identify_out)
+	local got = (identify_out or ""):match("^%s*(%S+)")
+	return got ~= nil and got:upper() == M.expected_format(ext)
+end
+
 -- ---------- Yazi glue ----------
 
 local function notify(content, level, timeout)
@@ -119,7 +150,7 @@ if ya and ya.sync then
 	get_targets = ya.sync(function()
 		local tab, paths = cx.active, {}
 		for _, u in pairs(tab.selected) do
-			paths[#paths + 1] = tostring(u)
+			paths[#paths + 1] = tostring(u.url)
 		end
 		if #paths == 0 and tab.current.hovered then
 			paths[1] = tostring(tab.current.hovered.url)
@@ -154,7 +185,7 @@ local function first_line(s)
 	return line
 end
 
-local function entry(self, job)
+local function entry_inner(self, job)
 	local mode = job and job.args and job.args[1]
 	local ext
 	if mode == "custom" then
@@ -173,6 +204,18 @@ local function entry(self, job)
 			notify("Unknown format: " .. tostring(mode), "error")
 			return
 		end
+	end
+
+	-- Refuse extensions magick cannot actually write: it would silently
+	-- copy the source format under the new name (e.g. PNG bytes in .haw).
+	local list_out = Command("magick"):arg({ "-list", "format" }):output()
+	local writable = list_out and M.parse_writable_formats(list_out.stdout) or {}
+	if not writable[ext] then
+		notify(
+			"Magick cannot write ." .. ext .. " (unknown format).\n"
+				.. "Nothing converted. Try e.g. png, jpg, webp, avif, tif, bmp, jxl.",
+			"error", 10)
+		return
 	end
 
 	-- Flush any visual-mode range into the selection before reading it.
@@ -207,13 +250,23 @@ local function entry(self, job)
 			elseif not exists(dest) then
 				failures[#failures + 1] = name .. ": magick reported success but produced no output"
 			else
-				converted = converted + 1
+				-- Prove it really converted: identify the output format.
+				local id_out = Command("magick")
+					:arg({ "identify", "-format", "%m", dest .. "[0]" }):output()
+				if id_out and M.format_matches(ext, id_out.stdout) then
+					converted = converted + 1
+				else
+					failures[#failures + 1] = name .. ": output is not really "
+						.. M.expected_format(ext) .. " (identify: "
+						.. first_line(id_out and id_out.stdout or "?") .. "), removed"
+					Command("rm"):arg({ "--", dest }):output()
+				end
 			end
 		end
 	end
 
 	local skip_total = skipped.exists + skipped.already + skipped.dir
-	local parts = { string.format("Converted %d file(s) to .%s", converted, ext) }
+	local parts = { string.format("Converted %d file(s) to .%s (%s verified)", converted, ext, M.expected_format(ext)) }
 	if skip_total > 0 then
 		local reasons = {}
 		if skipped.exists > 0 then
@@ -238,6 +291,14 @@ local function entry(self, job)
 	end
 	local level = #failures > 0 and "error" or (converted == 0 and "warn" or "info")
 	notify(table.concat(parts, "\n"), level, #failures > 0 and 10 or 6)
+end
+
+
+local function entry(self, job)
+	local ok, err = pcall(entry_inner, self, job)
+	if not ok then
+		ya.notify({ title = "Image convert", content = "Image convert plugin error: " .. tostring(err), timeout = 15, level = "error" })
+	end
 end
 
 return { entry = entry, _logic = M }

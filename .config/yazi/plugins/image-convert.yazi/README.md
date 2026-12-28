@@ -15,7 +15,7 @@ first name collision.
 - `C j` — convert to JPG
 - `C w` — convert to WebP
 - `C a` — convert to AVIF
-- `C c` — convert to a custom extension (prompted, e.g. `tif`, `jxl`)
+- `C c` — convert to a custom extension (validated against magick writable formats; output format verified with identify) (prompted, e.g. `tif`, `jxl`)
 
 ## Behavior
 
@@ -31,3 +31,8 @@ first name collision.
   animated GIF/WebP and PDFs produce exactly one output file.
 - JPG/WebP/AVIF use `-quality 90`. JPG flattens transparency onto a
   white background. Metadata is preserved (no `-strip`).
+
+Custom extensions are validated against `magick -list format` writable
+formats: unknown extensions (e.g. `.haw`) are refused instead of silently
+copying the source format under a new name. Every output is verified with
+`magick identify` and the summary reports e.g. `(JPEG verified)`.
