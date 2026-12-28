@@ -20,22 +20,22 @@ desc = "Batch rename by pattern (prefix/suffix/numbering/replace/case)"
 
 [[mgr.prepend_keymap]]
 on = ["M", "v"]
-run = "plugin metadata -- view"
+run = "plugin exif-metadata -- view"
 desc = "View metadata (exiftool pager)"
 
 [[mgr.prepend_keymap]]
 on = ["M", "e"]
-run = "plugin metadata -- edit"
+run = "plugin exif-metadata -- edit"
 desc = "Edit metadata field (exiftool)"
 
 [[mgr.prepend_keymap]]
 on = ["M", "g"]
-run = "plugin metadata -- strip-gps"
+run = "plugin exif-metadata -- strip-gps"
 desc = "Strip GPS metadata"
 
 [[mgr.prepend_keymap]]
 on = ["M", "x"]
-run = "plugin metadata -- strip-all"
+run = "plugin exif-metadata -- strip-all"
 desc = "Strip ALL metadata"
 
 [[mgr.prepend_keymap]]
@@ -65,47 +65,47 @@ desc = "Convert image(s) to custom format..."
 
 [[mgr.prepend_keymap]]
 on = ["b", "m"]
-run = "plugin mounts -- mount"
+run = "plugin gvfs-mounts -- mount"
 desc = "Mount device/URI and jump to it (GVFS)"
 
 [[mgr.prepend_keymap]]
 on = ["b", "u"]
-run = "plugin mounts -- unmount"
+run = "plugin gvfs-mounts -- unmount"
 desc = "Unmount GVFS mount"
 
 [[mgr.prepend_keymap]]
 on = ["b", "U"]
-run = "plugin mounts -- eject"
+run = "plugin gvfs-mounts -- eject"
 desc = "Eject / force-unmount device"
 
 [[mgr.prepend_keymap]]
 on = ["b", "a"]
-run = "plugin mounts -- add"
+run = "plugin gvfs-mounts -- add"
 desc = "Add saved mount URI (no password)"
 
 [[mgr.prepend_keymap]]
 on = ["b", "e"]
-run = "plugin mounts -- edit"
+run = "plugin gvfs-mounts -- edit"
 desc = "Edit saved mount URI"
 
 [[mgr.prepend_keymap]]
 on = ["b", "r"]
-run = "plugin mounts -- remove"
+run = "plugin gvfs-mounts -- remove"
 desc = "Remove saved mount URI"
 
 [[mgr.prepend_keymap]]
 on = ["b", "j"]
-run = "plugin mounts -- jump"
+run = "plugin gvfs-mounts -- jump"
 desc = "Jump to mounted location"
 
 [[mgr.prepend_keymap]]
 on = ["b", "b"]
-run = "plugin mounts -- back"
+run = "plugin gvfs-mounts -- back"
 desc = "Jump back to previous location"
 
 [[mgr.prepend_keymap]]
 on = ["b", "d"]
-run = "plugin mounts -- discover"
+run = "plugin gvfs-mounts -- discover"
 desc = "Discover network shares (Avahi SMB/NFS/WebDAV)"
 
 [[mgr.prepend_keymap]]

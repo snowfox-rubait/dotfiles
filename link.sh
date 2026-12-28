@@ -18,14 +18,7 @@ FILES=(
   .config/yazi/keymap.toml
   .config/yazi/yazi.toml
 )
-DIRS=(
-  .config/yazi/plugins/pattern-rename.yazi
-  .config/yazi/plugins/metadata.yazi
-  .config/yazi/plugins/image-convert.yazi
-  .config/yazi/plugins/mounts.yazi
-  .config/yazi/plugins/archive-tools.yazi
-  .config/yazi/plugins/open-with.yazi
-)
+DIRS=()
 for f in "${FILES[@]}" "${DIRS[@]}"; do
   mkdir -p "$HOME/$(dirname "$f")"
   if [[ -e "$HOME/$f" && ! -L "$HOME/$f" ]]; then
@@ -47,3 +40,15 @@ clone_plugin omarchy-kanata-layer-indicator kanata.layer-indicator
 clone_plugin omarchy-kanata-restart rubait.kanata-restart
 # rubait.task lives in the task-idea repo
 if [[ -d $HOME/Projects/task-idea ]]; then ln -sfn $HOME/Projects/task-idea/plugin/rubait.task $HOME/.config/omarchy/plugins/rubait.task; fi
+
+# Yazi plugins: monorepo in ~/Projects, symlinked live (edit there = live here).
+if [[ -d $HOME/Projects/yazi-plugins ]]; then
+  echo "exists yazi-plugins"
+else
+  git clone "https://github.com/snowfox-rubait/yazi-plugins.git" "$HOME/Projects/yazi-plugins"
+fi
+mkdir -p "$HOME/.config/yazi/plugins"
+for p in pattern-rename exif-metadata image-convert gvfs-mounts archive-tools open-with; do
+  ln -sfn "$HOME/Projects/yazi-plugins/$p.yazi" "$HOME/.config/yazi/plugins/$p.yazi"
+  echo "linked yazi plugin $p"
+done

@@ -18,7 +18,7 @@ Omarchy recreates it on install/refresh.
 - `.config/kanata/kanata.kbd` - keyboard layers
 - `.config/yazi/keymap.toml` - `g m` mounted media, `g p` Projects, `R` pattern batch rename, `M` metadata menu (view/edit/strip), `C` image convert menu (png/jpg/webp/avif/custom), `b` mounts menu (GVFS mount/unmount/jump/discover), `e` archive menu (compress/extract/list/test), `O` GTK app chooser (`<A-O>` native picker)
 - `.config/yazi/yazi.toml` - noop preloaders/previewers under GVFS + `/run/media` paths (slow mounts cannot freeze previews)
-- `.config/yazi/plugins/` - custom `pattern-rename.yazi` + `metadata.yazi` + `image-convert.yazi` + `mounts.yazi` + `archive-tools.yazi` + `open-with.yazi` (metadata needs `exiftool`, Arch pkg `perl-image-exiftool`; convert needs `magick`, Arch pkg `imagemagick`; mounts needs `gio`/GVFS backends + `avahi`, saved URIs stay local in `~/.config/yazi/mounts.private`, never in this repo; permanent-share automount design pending share details; archive needs `7z`/`tar`, passwords prompt in terminal, never argv; open-with needs `python-gobject` + `gtk4`, system mimeapps registry, no file-manager dependency)
+- Yazi plugins live in [snowfox-rubait/yazi-plugins](https://github.com/snowfox-rubait/yazi-plugins) (`~/Projects/yazi-plugins`); `link.sh` clones it if missing and symlinks each plugin into `~/.config/yazi/plugins/` (edit monorepo = live). Saved mount URIs stay local in `~/.config/yazi/mounts.private`, never in either repo.
 - `.config/git/config`, `.config/fcitx5/config`
 - `.config/systemd/user/` - tmux unit
 
