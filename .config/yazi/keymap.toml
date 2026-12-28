@@ -102,3 +102,28 @@ desc = "Jump back to previous location"
 on = ["b", "d"]
 run = "plugin mounts -- discover"
 desc = "Discover network shares (Avahi SMB/NFS/WebDAV)"
+
+[[mgr.prepend_keymap]]
+on = ["e", "c"]
+run = "plugin archive -- compress"
+desc = "Compress selected (format/encryption/split dialog)"
+
+[[mgr.prepend_keymap]]
+on = ["e", "x"]
+run = "plugin archive -- extract-folder"
+desc = "Extract archive(s) to folder"
+
+[[mgr.prepend_keymap]]
+on = ["e", "X"]
+run = "plugin archive -- extract-here"
+desc = "Extract archive(s) here"
+
+[[mgr.prepend_keymap]]
+on = ["e", "l"]
+run = "plugin archive -- list"
+desc = "List archive contents (pager)"
+
+[[mgr.prepend_keymap]]
+on = ["e", "t"]
+run = "plugin archive -- test"
+desc = "Test archive integrity"
