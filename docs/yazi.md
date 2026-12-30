@@ -43,6 +43,7 @@ after any config/plugin change to load it.
 | `O` | Open with... (GTK app chooser, system mimeapps registry) | open-with |
 | `<A-O>` | Open with... (Yazi native picker) | open-with |
 | `<d` / `<D` | Drag out (ripdrag popup) / drag in here | drag-drop |
+| `u` / `U` | Disk usage (disktree): current dir / hovered dir (parent if file) | — |
 
 Manuals: https://github.com/snowfox-rubait/yazi-plugins (per-plugin
 README). Native binds worth remembering: `r` rename (single inline,
@@ -82,6 +83,17 @@ Confirmed working 2026-12-28; multi-tab edge worth one real check.
 - Fallback opener rule (`open`/`edit`/`reveal` for `url = "*"`) so
   files no default rule matches still get sane choices in the native
   picker; Enter/`o` unchanged.
+
+## Disk usage (`u` / `U`)
+
+Summon [disktree](https://github.com/tobi/disktree) (Omarchy-packaged
+GUI treemap, already installed) detached, so Yazi stays live: `u`
+scans the current directory, `U` the hovered directory (parent dir if
+a file is hovered). Mark/review/trash inside disktree; Yazi's watcher
+refreshes the listing after deletions. No cd-back into Yazi. If
+disktree is missing, a desktop notification says so. Native `m s`
+(size linemode) + `, s` (sort by size) cover the quick glance; dir
+sizes there are not recursive totals.
 
 ## Requirements installed for this setup
 
