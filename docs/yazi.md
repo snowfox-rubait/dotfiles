@@ -62,7 +62,7 @@ Downloads and `g t` trash untouched.
 `.bashrc` wraps `yazi` (alias `y`) with the official `--cwd-file`
 mechanism: quit Yazi and the shell cds to Yazi's final directory
 (active tab if multiple). Keyboard-shortcut launches are unaffected.
-Confirmed working 2026-12-28; multi-tab edge worth one real check.
+Confirmed working 2026-12-28, including multi-tab quit (2026-12-30).
 
 ## Delete behavior (native, unchanged — decided 2026-12-28)
 
@@ -97,7 +97,8 @@ sizes there are not recursive totals.
 
 ## Requirements installed for this setup
 
-`perl-image-exiftool` (metadata), `resvg` (Yazi SVG preview shells out
+`perl-image-exiftool` (metadata), `disktree` (disk usage `u`/`U`),
+`resvg` (Yazi SVG preview shells out
 to it; without it: "Failed to start 'resvg'"), `ripdrag` (AUR,
 drag-out), plus the per-plugin requirements in each manual.
 
@@ -118,4 +119,17 @@ rename+metadata, `312e71f` image-convert, `7134da4` mounts, `2b2518e`
 archive, `cc09ff3` `g D`, `978f2d2` menu text fix, `ea0670f` live-test
 fix round, `f15f1ae` open-with, `93074de` cwd wrapper, `a1b069b`
 plugins moved to monorepo, `a375837` drag-drop binds, `223e4cf`
-Hyprland drag popup rule. Plugin code history is in yazi-plugins.
+Hyprland drag popup rule, `0bfefdd` this guide, `1df38ed` disktree
+`u`/`U`. Plugin code history is in yazi-plugins.
+
+## Status (2026-12-30)
+
+Confirmed in daily use: navigation, pattern rename, metadata, image
+convert, open-with `O`, drag-drop both ways (incl. browser image and
+GitHub file-anchor drops; page links rejected by policy), cwd
+wrapper incl. multi-tab, disk usage via disktree. Still to test:
+archive deep paths + workflow-jank specifics, mounts against a real
+share (no NAS yet). Not built: rsync queue, duplicate finder,
+custom-command output display, systemd automount (needs share
+details), optional what-size in-list sizes. awesome-yazi PR after
+implementation and testing finish.
